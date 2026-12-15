@@ -153,7 +153,7 @@ function renderHome(){
   const done = store.completedDays.includes(d.day);
   app.innerHTML = `
     <h1>🦘 澳洲WHV实用英语</h1>
-    <p class="sub">每天40分钟，练到澳洲能开口的那种英语。</p>
+    <p class="sub">210天，每天90分钟，练到澳洲能开口的那种英语。</p>
     <div class="stats">
       <div class="card stat"><span class="num">${store.completedDays.length}</span><span class="lab">已学天数</span></div>
       <div class="card stat"><span class="num">${streak()}</span><span class="lab">连续打卡（天）</span></div>
@@ -165,7 +165,7 @@ function renderHome(){
       <p class="goal">目标：${esc(d.goal)}</p>
     </div>
     <div class="card">
-      <h2>今日40分钟</h2>
+      <h2>今日90分钟</h2>
       <ul class="steps">
         ${SEGMENTS.map((s,i)=>`<li><span>${i+1}. ${s.name}</span><span class="mins">${s.mins}</span></li>`).join("")}
       </ul>
@@ -173,7 +173,7 @@ function renderHome(){
     <button class="btn-main" id="startBtn">开始今天的学习</button>
     ${(COURSE.outline && COURSE.outline.length) ? `
     <div class="card" style="margin-top:14px;">
-      <h2>前7天大纲</h2>
+      <h2>30周大纲</h2>
       <ul class="steps">
         ${COURSE.outline.map(o => `<li><span>第${o.day}天 · ${esc(o.scene)}<br><span style="color:var(--muted);font-size:15px;">${esc(o.goal)}</span></span>${store.completedDays.includes(o.day) ? '<span class="mins">✅ 已完成</span>' : ""}</li>`).join("")}
       </ul>
@@ -382,7 +382,7 @@ function renderDone(){
       <div class="big-emoji">🎉</div>
       <h2>第${d.day}天完成，打卡成功</h2>
       <p class="note">连续打卡 ${streak()} 天。${unknownCount > 0 ? "有 " + unknownCount + " 句标记了「还不会」，明天复习抽查见。" : "今天的句子全标记会了，漂亮。"}</p>
-      <p class="note">明天同一时间，继续40分钟。</p>
+      <p class="note">明天同一时间，继续90分钟。</p>
     </div>
     <button class="btn-main" id="homeBtn">回首页</button>`;
   document.getElementById("homeBtn").onclick = renderHome;
