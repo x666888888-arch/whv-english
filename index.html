@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>澳洲WHV实用英语</title>
+<style>
+  :root{
+    --bg:#f4f6f3; --card:#ffffff; --text:#17211a; --muted:#5b6a5f;
+    --accent:#0e6b4a; --accent-text:#ffffff; --accent-soft:#e2f0e8;
+    --warn:#b3541e; --warn-soft:#fbeadd; --border:#d8e0d9;
+    --shadow:0 2px 10px rgba(20,40,28,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101613; --card:#1b221e; --text:#eef4ef; --muted:#a7b5ab;
+      --accent:#2fae7d; --accent-text:#07130d; --accent-soft:#1d3329;
+      --warn:#f0a35e; --warn-soft:#3a2a1c; --border:#2e3a33;
+      --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    font-size:18px; line-height:1.55;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:20px 16px 48px;}
+  h1{font-size:28px; margin:6px 0 2px;}
+  h2{font-size:23px; margin:0 0 6px;}
+  .sub{color:var(--muted); font-size:16px; margin:0 0 18px;}
+  .card{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:18px; margin-bottom:14px; box-shadow:var(--shadow);
+  }
+  .scene{font-size:24px; font-weight:700; margin:0 0 4px;}
+  .goal{color:var(--muted); margin:0;}
+  .stats{display:flex; gap:12px; margin-bottom:14px;}
+  .stat{flex:1; text-align:center; padding:14px 6px;}
+  .stat .num{font-size:30px; font-weight:800; color:var(--accent); display:block;}
+  .stat .lab{font-size:14px; color:var(--muted);}
+  .steps{list-style:none; margin:0; padding:0;}
+  .steps li{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:13px 2px; border-bottom:1px solid var(--border); font-size:18px;
+  }
+  .steps li:last-child{border-bottom:none;}
+  .steps .mins{color:var(--muted); font-size:15px; white-space:nowrap;}
+  button{
+    font:inherit; border:none; border-radius:14px; cursor:pointer;
+    min-height:56px; padding:14px 18px; font-weight:700;
+  }
+  button:active{transform:scale(.985);}
+  .btn-main{width:100%; background:var(--accent); color:var(--accent-text); font-size:21px; margin-top:4px;}
+  .btn-ghost{background:var(--accent-soft); color:var(--text); width:100%;}
+  .btn-row{display:flex; gap:12px; margin-top:14px;}
+  .btn-row button{flex:1; font-size:18px;}
+  .btn-known{background:var(--accent); color:var(--accent-text);}
+  .btn-unknown{background:var(--warn-soft); color:var(--warn); border:1px solid var(--warn);}
+  .btn-speak{background:var(--accent-soft); color:var(--text); min-height:52px;}
+  .progress{color:var(--muted); font-size:15px; margin:0 0 10px;}
+  .bar{height:8px; background:var(--border); border-radius:99px; overflow:hidden; margin-bottom:18px;}
+  .bar i{display:block; height:100%; background:var(--accent); border-radius:99px; transition:width .3s;}
+  .en{font-size:26px; font-weight:700; line-height:1.4; margin:0 0 8px;}
+  .en-big{font-size:32px;}
+  .zh{font-size:19px; margin:0 0 10px;}
+  .meta{font-size:16px; color:var(--muted); margin:0 0 6px;}
+  .meta b{color:var(--text); font-weight:600;}
+  .hidden-answer{filter:blur(7px); user-select:none;}
+  .tag{
+    display:inline-block; font-size:13px; font-weight:700; padding:3px 10px;
+    border-radius:99px; background:var(--accent-soft); color:var(--accent); margin-bottom:10px;
+  }
+  .tag.warn{background:var(--warn-soft); color:var(--warn);}
+  .speak-row{display:flex; gap:12px; margin-top:14px;}
+  .speak-row button{flex:1;}
+  .center{text-align:center;}
+  .big-emoji{font-size:56px; margin:10px 0;}
+  .note{color:var(--muted); font-size:16px;}
+  .mark-state{font-size:14px; font-weight:700; margin-top:10px;}
+  .mark-state.known{color:var(--accent);}
+  .mark-state.unknown{color:var(--warn);}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ================= 课程数据（换正式课程只改这里，字段名不要改） ================= */
+const COURSE = {
+  "outline": [
+    {
+      "day": 1,
+      "scene": "走进店里问工作、留简历",
+      "goal": "能打招呼、说明来意，问店里招不招人，找经理，留下简历"
+    },
+    {
+      "day": 2,
+      "scene": "店长简单问你几句",
+      "goal": "能用短句说自己以前做过什么、会什么、为什么想做这份工作"
+    },
+    {
+      "day": 3,
+      "scene": "说清楚能上班的时间",
+      "goal": "能说哪几天、几点能上班，听懂 casual / part-time / full-time"
+    },
+    {
+      "day": 4,
+      "scene": "在网上回复招聘广告",
+      "goal": "能用几句固定短句发消息申请工作（Gumtree、Facebook、Seek 上的招聘）"
+    },
+    {
+      "day": 5,
+      "scene": "接电话：老板约你面试或试工",
+      "goal": "能听懂时间和地点，并复述确认，听不懂会请对方再说一遍"
+    },
+    {
+      "day": 6,
+      "scene": "试工（trial shift）当天",
+      "goal": "能听懂简单指令，会说「明白了」「这个放哪里」「我做完了」"
+    },
+    {
+      "day": 7,
+      "scene": "复习日：从进门到约好试工",
+      "goal": "把第1到6天连成一整段对话，能不看字从头说到尾"
+    }
+  ],
+  "days": [
+    {
+      "day": 1,
+      "scene": "走进店里问工作、留简历",
+      "goal": "能打招呼、说明来意，问店里招不招人，找经理，留下简历",
+      "sentences": [
+        {
+          "en": "Good, thanks. How are you?",
+          "zh": "挺好的，谢谢。你呢？",
+          "use": "店员先说 How are you going? 或 How's it going? 时，先回这句",
+          "tip": "How are you going? 是澳洲人的「你好」，不是问你去哪里；回完这句再说正事"
+        },
+        {
+          "en": "Hi, I'm Xie. Nice to meet you.",
+          "zh": "你好，我叫谢，很高兴认识你。",
+          "use": "跟店长或面试的人第一次见面时说",
+          "tip": "I'm 就是 I am，读成一个音；对方念不准你的名字很正常，不用纠正"
+        },
+        {
+          "en": "I'm from China. I'm on a working holiday visa.",
+          "zh": "我来自中国，我持打工度假签证。",
+          "use": "对方问你从哪来、能不能合法工作时说",
+          "tip": "拆成两小句说，中间停一下没关系；对方可能只说 working holiday，意思一样"
+        },
+        {
+          "en": "I'm looking for a job.",
+          "zh": "我在找工作。",
+          "use": "说明来意，最核心的一句",
+          "tip": "澳洲人也常说 I'm after a job，这里的 after 就是「想找」，听到要能懂"
+        },
+        {
+          "en": "Are you hiring at the moment?",
+          "zh": "你们现在招人吗？",
+          "use": "直接问店里招不招人",
+          "tip": "hiring 是「招人」，别听成 higher；at the moment 就是「现在」，澳洲人很常用"
+        },
+        {
+          "en": "Is the manager around?",
+          "zh": "经理在吗？",
+          "use": "招呼你的店员说了不算时，找能拍板的人",
+          "tip": "around 在这里是「在不在这儿」，不是「周围」"
+        },
+        {
+          "en": "Can I leave my resume with you?",
+          "zh": "我可以把简历留给你吗？",
+          "use": "经理不在或暂时不招人时，留下简历",
+          "tip": "resume 读「瑞-组-妹」，重音在前面；澳洲人也常说 CV，两个都是简历"
+        },
+        {
+          "en": "I can start straight away.",
+          "zh": "我可以马上开始上班。",
+          "use": "对方问你什么时候能上班时说",
+          "tip": "straight away 是澳洲人常说的「马上」，比 right away 更地道"
+        },
+        {
+          "en": "I can work weekends too.",
+          "zh": "我周末也能上班。",
+          "use": "对方问你哪几天能上班时说，是加分句",
+          "tip": "周末最缺人，这句很加分；weekends 结尾的 s 要轻轻发出来"
+        },
+        {
+          "en": "Could you say that again slowly, please?",
+          "zh": "能请你慢一点再说一遍吗？",
+          "use": "没听懂时的救命句，别假装听懂",
+          "tip": "整句说不出来时，只说一个 Sorry? 语调往上扬，对方也会再说一遍"
+        }
+      ],
+      "dialogue": [
+        {
+          "other_en": "Hi, how are you going?",
+          "other_zh": "你好，最近怎么样？",
+          "reply_en": "Good, thanks. How are you?",
+          "reply_zh": "挺好的，谢谢。你呢？"
+        },
+        {
+          "other_en": "Good, thanks. What can I get for you?",
+          "other_zh": "挺好的。你要点什么？",
+          "reply_en": "I'm looking for a job. Are you hiring at the moment?",
+          "reply_zh": "我在找工作。你们现在招人吗？"
+        },
+        {
+          "other_en": "Maybe. You'd need to talk to the manager.",
+          "other_zh": "可能吧。你得跟经理谈。",
+          "reply_en": "Is the manager around?",
+          "reply_zh": "经理在吗？"
+        },
+        {
+          "other_en": "Sorry, she's not in today.",
+          "other_zh": "不好意思，她今天不在。",
+          "reply_en": "No worries. Can I leave my resume with you?",
+          "reply_zh": "没关系。我可以把简历留给你吗？"
+        },
+        {
+          "other_en": "Sure. Have you got any experience?",
+          "other_zh": "可以。你有工作经验吗？",
+          "reply_en": "Yes. I did food delivery in Japan. I learn fast.",
+          "reply_zh": "有。我在日本做过外卖配送。我学得很快。"
+        },
+        {
+          "other_en": "Are you after full-time or casual?",
+          "other_zh": "你想找全职还是临时工？",
+          "reply_en": "Sorry, could you say that again slowly, please?",
+          "reply_zh": "不好意思，能请你慢一点再说一遍吗？"
+        },
+        {
+          "other_en": "Full-time... or casual?",
+          "other_zh": "全职……还是临时工？",
+          "reply_en": "Casual is fine. I can start straight away.",
+          "reply_zh": "临时工就可以。我可以马上开始上班。"
+        },
+        {
+          "other_en": "Great. What days can you work?",
+          "other_zh": "好的。你哪几天能上班？",
+          "reply_en": "Any day. I can work weekends too.",
+          "reply_zh": "哪天都行。周末我也能上班。"
+        },
+        {
+          "other_en": "Thanks. I'll pass it on to the manager.",
+          "other_zh": "谢谢，我会把简历转给经理。",
+          "reply_en": "Thank you. Have a good day!",
+          "reply_zh": "谢谢你，祝你今天愉快！"
+        }
+      ]
+    }
+  ]
+};
+
+/* ================= 本地进度 ================= */
+const STORE_KEY = "whvEnglishV1";
+let store = loadStore();
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const s = JSON.parse(raw); if(s && typeof s === "object") return Object.assign(defaultStore(), s); }
+  }catch(e){}
+  return defaultStore();
+}
+function defaultStore(){
+  return { completedDays:[], checkins:[], marks:{}, reviewQueue:[] };
+}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){}
+}
+function todayStr(d){
+  d = d || new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+}
+function streak(){
+  const set = new Set(store.checkins);
+  let n = 0; const d = new Date();
+  if(!set.has(todayStr(d))) d.setDate(d.getDate()-1);
+  while(set.has(todayStr(d))){ n++; d.setDate(d.getDate()-1); }
+  return n;
+}
+function currentDay(){
+  for(const d of COURSE.days){ if(!store.completedDays.includes(d.day)) return d; }
+  return COURSE.days[COURSE.days.length-1];
+}
+
+/* ================= 发音 ================= */
+let voices = [];
+function refreshVoices(){ try{ voices = speechSynthesis.getVoices() || []; }catch(e){ voices = []; } }
+if("speechSynthesis" in window){ refreshVoices(); speechSynthesis.onvoiceschanged = refreshVoices; }
+function speak(text, slow){
+  if(!("speechSynthesis" in window)){ alert("这个浏览器不支持发音，换 Safari 或 Chrome 试试。"); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = voices.find(v => /^en[-_]AU/i.test(v.lang)) || voices.find(v => /^en/i.test(v.lang));
+  if(v){ u.voice = v; u.lang = v.lang; } else { u.lang = "en-AU"; }
+  u.rate = slow ? 0.6 : 0.9;
+  speechSynthesis.speak(u);
+}
+
+/* ================= 界面 ================= */
+const app = document.getElementById("app");
+const SEGMENTS = [
+  {name:"复习抽查", mins:"5分钟"},
+  {name:"新场景", mins:"15分钟"},
+  {name:"跟读", mins:"10分钟"},
+  {name:"模拟对话", mins:"10分钟"}
+];
+let session = null; // {day, seg, idx, revealed, reviewList}
+
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+function renderHome(){
+  session = null;
+  const d = currentDay();
+  const done = store.completedDays.includes(d.day);
+  app.innerHTML = `
+    <h1>🦘 澳洲WHV实用英语</h1>
+    <p class="sub">每天40分钟，练到澳洲能开口的那种英语。</p>
+    <div class="stats">
+      <div class="card stat"><span class="num">${store.completedDays.length}</span><span class="lab">已学天数</span></div>
+      <div class="card stat"><span class="num">${streak()}</span><span class="lab">连续打卡（天）</span></div>
+      <div class="card stat"><span class="num">${store.reviewQueue.length}</span><span class="lab">待复习句子</span></div>
+    </div>
+    <div class="card">
+      <span class="tag">今日课程 · 第${d.day}天${done ? "（已完成，可再练一遍）" : ""}</span>
+      <p class="scene">${esc(d.scene)}</p>
+      <p class="goal">目标：${esc(d.goal)}</p>
+    </div>
+    <div class="card">
+      <h2>今日40分钟</h2>
+      <ul class="steps">
+        ${SEGMENTS.map((s,i)=>`<li><span>${i+1}. ${s.name}</span><span class="mins">${s.mins}</span></li>`).join("")}
+      </ul>
+    </div>
+    <button class="btn-main" id="startBtn">开始今天的学习</button>
+    ${(COURSE.outline && COURSE.outline.length) ? `
+    <div class="card" style="margin-top:14px;">
+      <h2>前7天大纲</h2>
+      <ul class="steps">
+        ${COURSE.outline.map(o => `<li><span>第${o.day}天 · ${esc(o.scene)}<br><span style="color:var(--muted);font-size:15px;">${esc(o.goal)}</span></span>${store.completedDays.includes(o.day) ? '<span class="mins">✅ 已完成</span>' : ""}</li>`).join("")}
+      </ul>
+    </div>` : ""}
+  `;
+  document.getElementById("startBtn").onclick = startSession;
+}
+
+function startSession(){
+  session = {
+    day: currentDay(), seg: 0, idx: 0, revealed: false,
+    reviewList: store.reviewQueue.slice()
+  };
+  renderSegment();
+}
+
+function header(segIdx, extra){
+  const pct = Math.round((segIdx / SEGMENTS.length) * 100);
+  return `
+    <p class="progress">第${session.day.day}天 · ${SEGMENTS[segIdx].name}（${SEGMENTS[segIdx].mins}）${extra ? " · " + extra : ""}</p>
+    <div class="bar"><i style="width:${pct}%"></i></div>`;
+}
+
+function nextSegment(){
+  session.seg++; session.idx = 0; session.revealed = false;
+  if(session.seg >= SEGMENTS.length) renderDone();
+  else renderSegment();
+}
+
+function renderSegment(){
+  [renderReview, renderLearn, renderShadow, renderDialogue][session.seg]();
+}
+
+/* ---- 段1：复习抽查 ---- */
+function renderReview(){
+  const list = session.reviewList;
+  if(list.length === 0){
+    app.innerHTML = `
+      ${header(0)}
+      <div class="card center">
+        <div class="big-emoji">🌱</div>
+        <h2>今天没有要复习的句子</h2>
+        <p class="note">第一天是这样。以后你标记「还不会」的句子，会自动出现在这里抽查。</p>
+      </div>
+      <button class="btn-main" id="nextBtn">跳过，进入新场景</button>`;
+    document.getElementById("nextBtn").onclick = nextSegment;
+    return;
+  }
+  const item = list[session.idx];
+  app.innerHTML = `
+    ${header(0, (session.idx+1) + " / " + list.length)}
+    <div class="card">
+      <span class="tag warn">先自己想英文，再点开看答案</span>
+      <p class="zh" style="font-size:24px;font-weight:700;">${esc(item.zh)}</p>
+      <p class="en ${session.revealed ? "" : "hidden-answer"}">${esc(item.en)}</p>
+      ${session.revealed ? `<div class="speak-row">
+        <button class="btn-speak" id="speakSlow">🐢 慢速听</button>
+        <button class="btn-speak" id="speakNormal">🔊 正常听</button>
+      </div>` : `<button class="btn-ghost" id="revealBtn">点开看答案</button>`}
+    </div>
+    ${session.revealed ? `<div class="btn-row">
+      <button class="btn-known" id="knownBtn">✅ 会了</button>
+      <button class="btn-unknown" id="unknownBtn">🔁 还不会</button>
+    </div>` : ""}`;
+  if(!session.revealed){
+    document.getElementById("revealBtn").onclick = () => { session.revealed = true; renderReview(); };
+  }else{
+    document.getElementById("speakSlow").onclick = () => speak(item.en, true);
+    document.getElementById("speakNormal").onclick = () => speak(item.en, false);
+    document.getElementById("knownBtn").onclick = () => {
+      store.reviewQueue = store.reviewQueue.filter(q => q.en !== item.en);
+      saveStore(); advanceReview();
+    };
+    document.getElementById("unknownBtn").onclick = advanceReview;
+  }
+}
+function advanceReview(){
+  session.idx++; session.revealed = false;
+  if(session.idx >= session.reviewList.length) nextSegment();
+  else renderReview();
+}
+
+/* ---- 段2：新场景 ---- */
+function markKey(day, i){ return day + "_" + i; }
+function setMark(i, val){
+  const s = session.day.sentences[i];
+  store.marks[markKey(session.day.day, i)] = val;
+  if(val === "unknown"){
+    if(!store.reviewQueue.some(q => q.en === s.en)) store.reviewQueue.push({en:s.en, zh:s.zh});
+  }else{
+    store.reviewQueue = store.reviewQueue.filter(q => q.en !== s.en);
+  }
+  saveStore();
+}
+function renderLearn(){
+  const d = session.day;
+  app.innerHTML = `
+    ${header(1)}
+    <div class="card">
+      <p class="scene">${esc(d.scene)}</p>
+      <p class="goal">目标：${esc(d.goal)}。先听，再自己念一遍，诚实标记会不会。</p>
+    </div>
+    ${d.sentences.map((s,i)=>{
+      const m = store.marks[markKey(d.day,i)];
+      return `<div class="card">
+        <span class="tag">第${i+1}句</span>
+        <p class="en">${esc(s.en)}</p>
+        <p class="zh">${esc(s.zh)}</p>
+        <p class="meta"><b>什么时候说：</b>${esc(s.use)}</p>
+        <p class="meta"><b>注意：</b>${esc(s.tip)}</p>
+        <div class="speak-row">
+          <button class="btn-speak" data-speak="slow" data-i="${i}">🐢 慢速听</button>
+          <button class="btn-speak" data-speak="normal" data-i="${i}">🔊 正常听</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn-known" data-mark="known" data-i="${i}">✅ 会了</button>
+          <button class="btn-unknown" data-mark="unknown" data-i="${i}">🔁 还不会</button>
+        </div>
+        ${m ? `<p class="mark-state ${m}">${m === "known" ? "已标记：会了" : "已标记：还不会，明天复习抽查"}</p>` : ""}
+      </div>`;
+    }).join("")}
+    <button class="btn-main" id="nextBtn">学完了，去跟读</button>`;
+  app.querySelectorAll("[data-speak]").forEach(b => {
+    b.onclick = () => speak(d.sentences[+b.dataset.i].en, b.dataset.speak === "slow");
+  });
+  app.querySelectorAll("[data-mark]").forEach(b => {
+    b.onclick = () => { setMark(+b.dataset.i, b.dataset.mark); renderLearn(); window.scrollTo(0, document.body.scrollHeight); };
+  });
+  document.getElementById("nextBtn").onclick = () => { window.scrollTo(0,0); nextSegment(); };
+}
+
+/* ---- 段3：跟读 ---- */
+function renderShadow(){
+  const list = session.day.sentences;
+  const s = list[session.idx];
+  app.innerHTML = `
+    ${header(2, (session.idx+1) + " / " + list.length)}
+    <div class="card center">
+      <span class="tag">听一句，跟读一句，出声念</span>
+      <p class="en en-big">${esc(s.en)}</p>
+      <p class="zh">${esc(s.zh)}</p>
+      <div class="speak-row">
+        <button class="btn-speak" id="speakSlow">🐢 慢速</button>
+        <button class="btn-speak" id="speakNormal">🔊 正常</button>
+      </div>
+    </div>
+    <button class="btn-main" id="nextBtn">${session.idx + 1 >= list.length ? "跟读完成，去模拟对话" : "下一句"}</button>`;
+  document.getElementById("speakSlow").onclick = () => speak(s.en, true);
+  document.getElementById("speakNormal").onclick = () => speak(s.en, false);
+  document.getElementById("nextBtn").onclick = () => {
+    session.idx++;
+    if(session.idx >= list.length) nextSegment(); else renderShadow();
+  };
+}
+
+/* ---- 段4：模拟对话 ---- */
+function renderDialogue(){
+  const list = session.day.dialogue;
+  const r = list[session.idx];
+  app.innerHTML = `
+    ${header(3, "第" + (session.idx+1) + "轮 / 共" + list.length + "轮")}
+    <div class="card">
+      <span class="tag">对方说</span>
+      <p class="en">${esc(r.other_en)}</p>
+      <p class="zh">${esc(r.other_zh)}</p>
+      <div class="speak-row">
+        <button class="btn-speak" id="speakOtherSlow">🐢 慢速听</button>
+        <button class="btn-speak" id="speakOther">🔊 正常听</button>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag warn">你先自己开口回答，再点开对照</span>
+      ${session.revealed ? `
+        <p class="en">${esc(r.reply_en)}</p>
+        <p class="zh">${esc(r.reply_zh)}</p>
+        <div class="speak-row">
+          <button class="btn-speak" id="speakReplySlow">🐢 慢速听</button>
+          <button class="btn-speak" id="speakReply">🔊 正常听</button>
+        </div>` : `<button class="btn-ghost" id="revealBtn">点开看参考回答</button>`}
+    </div>
+    ${session.revealed ? `<button class="btn-main" id="nextBtn">${session.idx + 1 >= list.length ? "对话完成，打卡" : "下一轮"}</button>` : ""}`;
+  document.getElementById("speakOtherSlow").onclick = () => speak(r.other_en, true);
+  document.getElementById("speakOther").onclick = () => speak(r.other_en, false);
+  if(!session.revealed){
+    document.getElementById("revealBtn").onclick = () => { session.revealed = true; renderDialogue(); };
+  }else{
+    document.getElementById("speakReplySlow").onclick = () => speak(r.reply_en, true);
+    document.getElementById("speakReply").onclick = () => speak(r.reply_en, false);
+    document.getElementById("nextBtn").onclick = () => {
+      session.idx++; session.revealed = false;
+      if(session.idx >= list.length) nextSegment(); else renderDialogue();
+    };
+  }
+}
+
+/* ---- 完成打卡 ---- */
+function renderDone(){
+  const d = session.day;
+  if(!store.completedDays.includes(d.day)) store.completedDays.push(d.day);
+  const t = todayStr();
+  if(!store.checkins.includes(t)) store.checkins.push(t);
+  saveStore();
+  const unknownCount = d.sentences.filter((s,i) => store.marks[markKey(d.day,i)] === "unknown").length;
+  app.innerHTML = `
+    <div class="card center" style="margin-top:40px;">
+      <div class="big-emoji">🎉</div>
+      <h2>第${d.day}天完成，打卡成功</h2>
+      <p class="note">连续打卡 ${streak()} 天。${unknownCount > 0 ? "有 " + unknownCount + " 句标记了「还不会」，明天复习抽查见。" : "今天的句子全标记会了，漂亮。"}</p>
+      <p class="note">明天同一时间，继续40分钟。</p>
+    </div>
+    <button class="btn-main" id="homeBtn">回首页</button>`;
+  document.getElementById("homeBtn").onclick = renderHome;
+}
+
+renderHome();
+</script>
+</body>
+</html>
